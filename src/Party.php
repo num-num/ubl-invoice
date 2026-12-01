@@ -20,7 +20,7 @@ class Party implements XmlSerializable, XmlDeserializable
     private $postalAddress;
     private $physicalLocation;
     private $contact;
-    private $partyTaxScheme;
+    private $partyTaxSchemes = [];
     private $legalEntity;
     private $endpointID;
     private $endpointID_schemeID;
@@ -152,20 +152,54 @@ class Party implements XmlSerializable, XmlDeserializable
     }
 
     /**
-     * @return staticTaxScheme
+     * Returns the first party tax scheme
+     *
+     * @return ?PartyTaxScheme
      */
     public function getPartyTaxScheme(): ?PartyTaxScheme
     {
-        return $this->partyTaxScheme;
+        return $this->partyTaxSchemes[0] ?? null;
+    }
+
+    /**
+     * Returns all party tax schemes, e.g. the VAT identifier (BT-31) and the tax registration identifier (BT-32)
+     *
+     * @return array<PartyTaxScheme>
+     */
+    public function getPartyTaxSchemes(): array
+    {
+        return $this->partyTaxSchemes;
+    }
+
+    /**
+     * Replaces all party tax schemes with the given one
+     *
+     * @param PartyTaxScheme $partyTaxScheme
+     * @return static
+     */
+    public function setPartyTaxScheme(?PartyTaxScheme $partyTaxScheme)
+    {
+        $this->partyTaxSchemes = $partyTaxScheme !== null ? [$partyTaxScheme] : [];
+        return $this;
+    }
+
+    /**
+     * @param PartyTaxScheme[] $partyTaxSchemes
+     * @return static
+     */
+    public function setPartyTaxSchemes(array $partyTaxSchemes)
+    {
+        $this->partyTaxSchemes = array_values($partyTaxSchemes);
+        return $this;
     }
 
     /**
      * @param PartyTaxScheme $partyTaxScheme
      * @return static
      */
-    public function setPartyTaxScheme(?PartyTaxScheme $partyTaxScheme)
+    public function addPartyTaxScheme(PartyTaxScheme $partyTaxScheme)
     {
-        $this->partyTaxScheme = $partyTaxScheme;
+        $this->partyTaxSchemes[] = $partyTaxScheme;
         return $this;
     }
 
@@ -268,9 +302,9 @@ class Party implements XmlSerializable, XmlDeserializable
                Schema::CAC . 'PhysicalLocation' => [Schema::CAC . 'Address' => $this->physicalLocation]
             ]);
         }
-        if ($this->partyTaxScheme !== null) {
+        foreach ($this->partyTaxSchemes as $partyTaxScheme) {
             $writer->write([
-                Schema::CAC . 'PartyTaxScheme' => $this->partyTaxScheme
+                Schema::CAC . 'PartyTaxScheme' => $partyTaxScheme
             ]);
         }
         if ($this->legalEntity !== null) {
@@ -303,7 +337,7 @@ class Party implements XmlSerializable, XmlDeserializable
         $physicalLocation = ReaderHelper::getTag(Schema::CAC . 'PhysicalLocation', $collection);
         $physicalLocationAddress = ReaderHelper::getTag(Schema::CAC . 'Address', new ArrayCollection($physicalLocation['value'] ?? []));
 
-        $partyTaxScheme = ReaderHelper::getTag(Schema::CAC . 'PartyTaxScheme', $collection);
+        $partyTaxSchemes = ReaderHelper::getArrayValue(Schema::CAC . 'PartyTaxScheme', $collection);
         $partyLegalEntity = ReaderHelper::getTag(Schema::CAC . 'PartyLegalEntity', $collection);
         $partyContact = ReaderHelper::getTag(Schema::CAC . 'Contact', $collection);
 
@@ -314,7 +348,7 @@ class Party implements XmlSerializable, XmlDeserializable
             ->setName($partyNameName['value'] ?? null)
             ->setPostalAddress($postalAddress['value'] ?? null)
             ->setPhysicalLocation($physicalLocationAddress['value'] ?? null)
-            ->setPartyTaxScheme($partyTaxScheme['value'] ?? null)
+            ->setPartyTaxSchemes($partyTaxSchemes)
             ->setLegalEntity($partyLegalEntity['value'] ?? null)
             ->setContact($partyContact['value'] ?? null)
             ->setEndpointId($endpointId['value'] ?? null, $endpointId['attributes']['schemeID'] ?? null)
