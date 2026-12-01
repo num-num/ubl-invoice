@@ -13,6 +13,11 @@
   - Keep `setBillingReference()` and `getBillingReference()` compatible with a single reference
   - Normalize collection keys so `getBillingReference()` also returns the first reference after XML parsing
 
+- Support multiple party tax schemes (`cac:PartyTaxScheme`, 0..2 per EN 16931) when writing and reading documents through `addPartyTaxScheme()`, `setPartyTaxSchemes()` and `getPartyTaxSchemes()` on `Party` (#188)
+  - Allows a seller to state both the VAT identifier (BT-31, `TaxScheme/ID` = `VAT`) and the tax registration identifier (BT-32, `TaxScheme/ID` != `VAT`)
+  - Reading no longer drops every `cac:PartyTaxScheme` after the first one
+  - `setPartyTaxScheme()` and `getPartyTaxScheme()` keep working with a single tax scheme; `getPartyTaxScheme()` returns the first one
+
 ## Fixed
 
 - Fix automatic decimal detection in `NumberFormatter` when no `$decimals` argument is given (#164)
