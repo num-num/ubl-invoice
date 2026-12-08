@@ -34,7 +34,8 @@ class Invoice implements XmlSerializable, XmlDeserializable
     private ?PayeeParty $payeeParty = null;
     /** @var PaymentMeans[] $paymentMeans */
     private ?array $paymentMeans = null;
-    private ?TaxTotal $taxTotal = null;
+    /** @var TaxTotal[] $taxTotals */
+    private array $taxTotals = [];
     private ?LegalMonetaryTotal $legalMonetaryTotal = null;
     /** @var InvoiceLine[]|null $invoiceLines */
     protected ?array $invoiceLines = null;
@@ -441,20 +442,50 @@ class Invoice implements XmlSerializable, XmlDeserializable
     }
 
     /**
+     * Get the first tax total, or null when no totals are set.
+     *
      * @return TaxTotal|null
      */
     public function getTaxTotal(): ?TaxTotal
     {
-        return $this->taxTotal;
+        return $this->taxTotals[0] ?? null;
     }
 
     /**
+     * Replace all tax totals with a single total, or remove them all with null.
+     *
      * @param TaxTotal|null $taxTotal
      * @return static
      */
     public function setTaxTotal(?TaxTotal $taxTotal)
     {
-        $this->taxTotal = $taxTotal;
+        return $this->setTaxTotals($taxTotal !== null ? [$taxTotal] : []);
+    }
+
+    /**
+     * @return TaxTotal[]
+     */
+    public function getTaxTotals(): array
+    {
+        return $this->taxTotals;
+    }
+
+    /**
+     * @param TaxTotal[] $taxTotals
+     * @return static
+     */
+    public function setTaxTotals(array $taxTotals)
+    {
+        $this->taxTotals = array_values($taxTotals);
+        return $this;
+    }
+
+    /**
+     * @return static
+     */
+    public function addTaxTotal(TaxTotal $taxTotal)
+    {
+        $this->taxTotals[] = $taxTotal;
         return $this;
     }
 
@@ -964,6 +995,15 @@ class Invoice implements XmlSerializable, XmlDeserializable
             ]);
         }
 
+        // CreditNote requires TaxPointDate before CreditNoteTypeCode.
+        if ($this->taxPointDate !== null && $this->xmlTagName === 'CreditNote') {
+            $writer->write([
+                Schema::CBC . "TaxPointDate" => $this->taxPointDate->format(
+                    "Y-m-d",
+                ),
+            ]);
+        }
+
         // DebitNote does not have a TypeCode element in UBL 2.1
         if ($this->invoiceTypeCode !== null && $this->xmlTagName !== 'DebitNote') {
             $writer->write([
@@ -981,7 +1021,8 @@ class Invoice implements XmlSerializable, XmlDeserializable
             }
         }
 
-        if ($this->taxPointDate !== null) {
+        // Invoice requires TaxPointDate after Note.
+        if ($this->taxPointDate !== null && $this->xmlTagName !== 'CreditNote') {
             $writer->write([
                 Schema::CBC . "TaxPointDate" => $this->taxPointDate->format(
                     "Y-m-d",
@@ -992,6 +1033,12 @@ class Invoice implements XmlSerializable, XmlDeserializable
         $writer->write([
             Schema::CBC . "DocumentCurrencyCode" => $this->documentCurrencyCode,
         ]);
+
+        if ($this->taxCurrencyCode !== null) {
+            $writer->write([
+                Schema::CBC . "TaxCurrencyCode" => $this->taxCurrencyCode,
+            ]);
+        }
 
         if ($this->accountingCostCode !== null) {
             $writer->write([
@@ -1086,9 +1133,9 @@ class Invoice implements XmlSerializable, XmlDeserializable
             }
         }
 
-        if ($this->taxTotal !== null) {
+        foreach ($this->taxTotals as $taxTotal) {
             $writer->write([
-                Schema::CAC . "TaxTotal" => $this->taxTotal,
+                Schema::CAC . "TaxTotal" => $taxTotal,
             ]);
         }
 
@@ -1133,8 +1180,8 @@ class Invoice implements XmlSerializable, XmlDeserializable
             $collection,
         );
 
-        /** @var ?TaxTotal $taxTotal */
-        $taxTotal = ReaderHelper::getTagValue(
+        /** @var TaxTotal[] $taxTotals */
+        $taxTotals = ReaderHelper::getArrayValue(
             Schema::CAC . "TaxTotal",
             $collection,
         );
@@ -1258,7 +1305,7 @@ class Invoice implements XmlSerializable, XmlDeserializable
                     $collection,
                 ),
             )
-            ->setTaxTotal($taxTotal)
+            ->setTaxTotals($taxTotals)
             ->setLegalMonetaryTotal($legalMonetaryTotal)
             ->setInvoiceLines(
                 ReaderHelper::getArrayValue(
