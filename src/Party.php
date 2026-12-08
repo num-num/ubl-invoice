@@ -174,7 +174,7 @@ class Party implements XmlSerializable, XmlDeserializable
     /**
      * Replaces all party tax schemes with the given one
      *
-     * @param PartyTaxScheme $partyTaxScheme
+     * @param ?PartyTaxScheme $partyTaxScheme
      * @return static
      */
     public function setPartyTaxScheme(?PartyTaxScheme $partyTaxScheme)
