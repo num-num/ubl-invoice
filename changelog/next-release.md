@@ -26,4 +26,4 @@
 
 ### Documentation
 
-- Add a "Sending over Peppol" section to the getting started guide, pointing to access points and to PHP packages that deliver the generated XML
+- Add a "Sending over Peppol" section to the getting started guide, pointing to Peppol access points
