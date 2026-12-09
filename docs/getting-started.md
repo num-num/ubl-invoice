@@ -113,6 +113,10 @@ echo "Customer: " . $invoice->getAccountingCustomerParty()->getParty()->getName(
 echo "Total: " . $invoice->getLegalMonetaryTotal()->getPayableAmount() . "\n";
 ```
 
+## Sending over Peppol
+
+This library creates and reads UBL files, but it does not deliver them. To send a generated invoice over the Peppol network you need a Peppol access point. Free access points run by non-profits and governments exist, such as [Let's Peppol](https://letspeppol.org/), and OpenPeppol publishes the [list of certified service providers](https://peppol.org/members/peppol-certified-service-providers/).
+
 ## Next Steps
 
 - [Creating Invoices](creating-invoices.md) - Detailed invoice creation guide

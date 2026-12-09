@@ -55,3 +55,7 @@
 ### Maintenance
 
 - Update dependency constraints to support Doctrine Collections 3.x
+
+### Documentation
+
+- Add a "Sending over Peppol" section to the getting started guide, pointing to Peppol access points
