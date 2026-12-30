@@ -26,6 +26,10 @@
 
 - Write `cbc:TaxCurrencyCode` when set on invoices, credit notes and debit notes
 
+- Write the discount of a unit price (`cac:Price/cac:AllowanceCharge`) with as many decimals as the price itself
+  - `cbc:Amount` and `cbc:BaseAmount` were rounded to 2 decimals, so a price like `0.1212` with a gross price of `0.1234` failed the Peppol rule PEPPOL-EN16931-R046
+  - Document and line level allowances and charges, and prices with up to 2 decimals, are written as before
+
 - Fix automatic decimal detection in `NumberFormatter` when no `$decimals` argument is given (#164)
   - On PHP 8 with a decimal-comma locale (e.g. `de_DE`), all decimals were dropped, because float-to-string conversion no longer uses the locale's decimal separator
   - Small values represented in scientific notation (e.g. `1.0E-5`) now keep their decimals

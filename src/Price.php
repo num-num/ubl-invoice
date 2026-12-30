@@ -118,10 +118,12 @@ class Price implements XmlSerializable, XmlDeserializable
      */
     public function xmlSerialize(Writer $writer): void
     {
+        $priceAmount = NumberFormatter::format($this->priceAmount);
+
         $writer->write([
             [
                 'name'       => Schema::CBC . 'PriceAmount',
-                'value'      => NumberFormatter::format($this->priceAmount),
+                'value'      => $priceAmount,
                 'attributes' => [
                     'currencyID' => Generator::$currencyID
                 ]
@@ -147,8 +149,13 @@ class Price implements XmlSerializable, XmlDeserializable
         }
 
         if ($this->allowanceCharge !== null) {
+            // The price must be equal to BaseAmount - Amount (PEPPOL-EN16931-R046),
+            // so both need as many decimals as the price
+            $decimalPosition = strpos($priceAmount, '.');
+            $decimals = $decimalPosition === false ? 0 : strlen($priceAmount) - $decimalPosition - 1;
+
             $writer->write([
-                Schema::CAC . 'AllowanceCharge' => $this->allowanceCharge,
+                Schema::CAC . 'AllowanceCharge' => $this->allowanceCharge->withDecimals(max(2, $decimals)),
             ]);
         }
     }
