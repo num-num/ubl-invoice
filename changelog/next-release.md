@@ -47,6 +47,11 @@
   - `ContractDocumentReference::setId()` now accepts `?string`
   - `InvoiceDocumentReference::setOriginalInvoiceId()` now accepts `?string`
 
+- Fix the issue time of a document without `cbc:IssueTime` being the time it was read
+  - `getIssueTime()` now returns `null`, and no `cbc:IssueTime` is added when the document is written again
+
+- Fix `cbc:CopyIndicator` with the value `false` being read as `true`
+
 - Fix `cac:PaymentMandate` writing a `cac:PayeeFinancialAccount` child, which does not exist in UBL 2.1 and produced schema-invalid XML
   - `PaymentMandate` now supports `cac:PayerFinancialAccount` (EN 16931 BT-91, the debited account for SEPA direct debit) through the new `PayerFinancialAccount` class
   - `cbc:ID` is only written when it is set
