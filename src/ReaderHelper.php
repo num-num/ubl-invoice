@@ -18,7 +18,8 @@ class ReaderHelper
     {
         $tags = $collection
             ->filter(function ($element) use ($name) {
-                return $element['name'] === $name;
+                // mixedContent() also returns the text between the elements
+                return is_array($element) && $element['name'] === $name;
             });
 
         return $tags->count() > 0 ? $tags->first() : null;
@@ -50,7 +51,8 @@ class ReaderHelper
     {
         return $collection
             ->filter(function ($element) use ($name) {
-                return $element['name'] === $name;
+                // mixedContent() also returns the text between the elements
+                return is_array($element) && $element['name'] === $name;
             })
             ->map(function ($element) {
                 return $element['value'];
