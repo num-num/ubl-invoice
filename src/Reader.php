@@ -66,6 +66,7 @@ class Reader
             Schema::CAC.        'PostalAddress'               => fn ($reader) => Address::xmlDeserialize($reader),
             Schema::CAC.        'Price'                       => fn ($reader) => Price::xmlDeserialize($reader),
             Schema::CAC.        'ProjectReference'            => fn ($reader) => ProjectReference::xmlDeserialize($reader),
+            Schema::CAC.        'RequestedMonetaryTotal'      => fn ($reader) => LegalMonetaryTotal::xmlDeserialize($reader),
             Schema::CAC.        'SettlementPeriod'            => fn ($reader) => SettlementPeriod::xmlDeserialize($reader),
             Schema::CAC.        'TaxCategory'                 => fn ($reader) => TaxCategory::xmlDeserialize($reader),
             Schema::CAC.        'TaxScheme'                   => fn ($reader) => TaxScheme::xmlDeserialize($reader),
