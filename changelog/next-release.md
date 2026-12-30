@@ -24,6 +24,9 @@
 
 ## Fixed
 
+- Fix TypeError when reading a document with whitespace between its elements, with sabre/xml 4.0.10 or 4.1.3 (#196)
+  - These versions keep that whitespace in the result of `mixedContent()`; `ReaderHelper` now skips it
+
 - Write `cbc:TaxCurrencyCode` when set on invoices, credit notes and debit notes
 
 - Fix automatic decimal detection in `NumberFormatter` when no `$decimals` argument is given (#164)
