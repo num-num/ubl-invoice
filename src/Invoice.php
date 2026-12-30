@@ -1225,10 +1225,14 @@ class Invoice implements XmlSerializable, XmlDeserializable
                 ),
             )
             ->setCopyIndicator(
-                ReaderHelper::getTagValue(
-                    Schema::CBC . "CopyIndicator",
-                    $collection,
-                ) ?? false,
+                in_array(
+                    ReaderHelper::getTagValue(
+                        Schema::CBC . "CopyIndicator",
+                        $collection,
+                    ),
+                    ["true", "1"],
+                    true,
+                ),
             )
             ->setIssueDate(
                 Carbon::parse(
@@ -1239,12 +1243,10 @@ class Invoice implements XmlSerializable, XmlDeserializable
                 )->toDateTime(),
             )
             ->setIssueTime(
-                Carbon::parse(
-                    ReaderHelper::getTagValue(
-                        Schema::CBC . "IssueTime",
-                        $collection,
-                    ),
-                )->toDateTime(),
+                ($issueTime = ReaderHelper::getTagValue(
+                    Schema::CBC . "IssueTime",
+                    $collection,
+                )) !== null ? Carbon::parse($issueTime)->toDateTime() : null
             )
             ->setDueDate(
                 ($dueDate = ReaderHelper::getTagValue(
