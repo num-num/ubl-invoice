@@ -1189,6 +1189,10 @@ class Invoice implements XmlSerializable, XmlDeserializable
         $legalMonetaryTotal = ReaderHelper::getTagValue(
             Schema::CAC . "LegalMonetaryTotal",
             $collection,
+        ) ?? ReaderHelper::getTagValue(
+            // DebitNote uses RequestedMonetaryTotal instead of LegalMonetaryTotal
+            Schema::CAC . "RequestedMonetaryTotal",
+            $collection,
         );
 
         $ublExtensions = ReaderHelper::getTagValue(
