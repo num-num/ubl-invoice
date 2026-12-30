@@ -19,6 +19,7 @@ class AllowanceCharge implements XmlSerializable, XmlDeserializable
     private $baseAmount;
     private $amount;
     private $taxCategory;
+    private $decimals = 2;
 
     /**
      * @return bool
@@ -147,6 +148,20 @@ class AllowanceCharge implements XmlSerializable, XmlDeserializable
     }
 
     /**
+     * Get a copy that writes its amounts with the given number of decimals
+     *
+     * @internal Used by Price, which is not limited to 2 decimals
+     * @param int $decimals
+     * @return static
+     */
+    public function withDecimals(int $decimals)
+    {
+        $allowanceCharge = clone $this;
+        $allowanceCharge->decimals = $decimals;
+        return $allowanceCharge;
+    }
+
+    /**
      * The xmlSerialize method is called during xml writing.
      *
      * @param Writer $writer
@@ -179,7 +194,7 @@ class AllowanceCharge implements XmlSerializable, XmlDeserializable
         $writer->write([
             [
                 'name' => Schema::CBC . 'Amount',
-                'value' => NumberFormatter::format($this->amount, 2),
+                'value' => NumberFormatter::format($this->amount, $this->decimals),
                 'attributes' => [
                     'currencyID' => Generator::$currencyID
                 ]
@@ -190,7 +205,7 @@ class AllowanceCharge implements XmlSerializable, XmlDeserializable
             $writer->write([
                 [
                     'name' => Schema::CBC . 'BaseAmount',
-                    'value' => NumberFormatter::format($this->baseAmount, 2),
+                    'value' => NumberFormatter::format($this->baseAmount, $this->decimals),
                     'attributes' => [
                         'currencyID' => Generator::$currencyID
                     ]
